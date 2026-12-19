@@ -1,0 +1,40 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model User {
+ id String @id @default(cuid())
+ email String @unique
+ name String
+ password String
+ bio String @default("")
+ pins Pin[]
+ boards Board[]
+ sessions Session[]
+}
+model Session {
+ token String @id
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ expires DateTime
+}
+model Pin {
+ id String @id @default(cuid())
+ title String
+ image String
+ createdAt DateTime @default(now())
+ userId String
+ user User @relation(fields:[userId],references:[id])
+ boards Board[]
+}
+model Board {
+ id String @id @default(cuid())
+ name String
+ private Boolean @default(true)
+ userId String
+ user User @relation(fields:[userId],references:[id])
+ pins Pin[]
+}
