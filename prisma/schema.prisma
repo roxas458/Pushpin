@@ -14,6 +14,11 @@ model User {
  pins Pin[]
  boards Board[]
  sessions Session[]
+ comments Comment[]
+ reactions Reaction[]
+ following Follow[] @relation("Following")
+ followers Follow[] @relation("Followers")
+ reports Report[]
 }
 model Session {
  token String @id
@@ -29,6 +34,13 @@ model Pin {
  userId String
  user User @relation(fields:[userId],references:[id])
  boards Board[]
+ category String @default("Other")
+ tags String[] @default([])
+ hidden Boolean @default(false)
+ comments Comment[]
+ reactions Reaction[]
+ reports Report[]
+ @@index([hidden,createdAt,id])
 }
 model Board {
  id String @id @default(cuid())
@@ -37,4 +49,37 @@ model Board {
  userId String
  user User @relation(fields:[userId],references:[id])
  pins Pin[]
+}
+
+model Comment {
+ id String @id @default(cuid())
+ body String
+ createdAt DateTime @default(now())
+ userId String
+ pinId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ pin Pin @relation(fields:[pinId],references:[id],onDelete:Cascade)
+}
+model Reaction {
+ userId String
+ pinId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ pin Pin @relation(fields:[pinId],references:[id],onDelete:Cascade)
+ @@id([userId,pinId])
+}
+model Follow {
+ followerId String
+ authorId String
+ follower User @relation("Following",fields:[followerId],references:[id],onDelete:Cascade)
+ author User @relation("Followers",fields:[authorId],references:[id],onDelete:Cascade)
+ @@id([followerId,authorId])
+}
+model Report {
+ userId String
+ pinId String
+ reason String
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ pin Pin @relation(fields:[pinId],references:[id],onDelete:Cascade)
+ @@id([userId,pinId])
 }
