@@ -11,6 +11,10 @@ model User {
  name String
  password String
  bio String @default("")
+ avatar String @default("")
+ cover String @default("")
+ admin Boolean @default(false)
+ members BoardMember[]
  pins Pin[]
  boards Board[]
  sessions Session[]
@@ -30,6 +34,7 @@ model Pin {
  id String @id @default(cuid())
  title String
  image String
+ gallery String[] @default([])
  createdAt DateTime @default(now())
  userId String
  user User @relation(fields:[userId],references:[id])
@@ -49,6 +54,7 @@ model Board {
  userId String
  user User @relation(fields:[userId],references:[id])
  pins Pin[]
+ members BoardMember[]
 }
 
 model Comment {
@@ -82,4 +88,12 @@ model Report {
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  pin Pin @relation(fields:[pinId],references:[id],onDelete:Cascade)
  @@id([userId,pinId])
+}
+
+model BoardMember {
+ boardId String
+ userId String
+ board Board @relation(fields:[boardId],references:[id],onDelete:Cascade)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@id([boardId,userId])
 }
