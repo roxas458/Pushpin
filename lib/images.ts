@@ -1,0 +1,2 @@
+import sharp from 'sharp';
+export async function compressImage(file:File,max=1600){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024||file.size===0)throw new Error('Invalid image');const bytes=await sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:24000000}).rotate().resize({width:max,height:max,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer();return 'data:image/webp;base64,'+bytes.toString('base64')}
