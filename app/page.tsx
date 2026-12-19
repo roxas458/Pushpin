@@ -1,0 +1,3 @@
+import {db} from '../lib/db';import {currentUser} from '../lib/session';import Studio from './studio';
+export const dynamic='force-dynamic';
+export default async function Page(){const u=await currentUser();const [pins,boards]=await Promise.all([db.pin.findMany({take:60,orderBy:{createdAt:'desc'},select:{id:true,title:true,image:true,user:{select:{name:true,id:true}}}}),db.board.findMany({where:u?{OR:[{private:false},{userId:u.id}]}:{private:false},select:{id:true,name:true,private:true,userId:true,pins:{select:{id:true}}}})]);return <Studio pins={pins} boards={boards} user={u?{id:u.id,name:u.name,bio:u.bio}:null}/>}
