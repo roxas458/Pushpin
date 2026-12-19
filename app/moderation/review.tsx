@@ -1,0 +1,2 @@
+'use client';import {useRouter} from 'next/navigation';import {useState} from 'react';
+export default function Review({id}:{id:string}){const router=useRouter();const [status,S]=useState('');async function send(action:string){const r=await fetch('/api/moderation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pinId:id,action})});S(r.ok?'Saved':'Failed');if(r.ok)router.refresh()}return <><button onClick={()=>send('hide')}>Hide pin</button><button onClick={()=>send('dismiss')}>Dismiss reports</button><p role="status">{status}</p></>}
