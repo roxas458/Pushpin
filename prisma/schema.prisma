@@ -15,6 +15,9 @@ model User {
  cover String @default("")
  admin Boolean @default(false)
  members BoardMember[]
+ searches SearchEntry[]
+ notifications Notification[]
+ drafts Draft[]
  pins Pin[]
  boards Board[]
  sessions Session[]
@@ -96,4 +99,30 @@ model BoardMember {
  board Board @relation(fields:[boardId],references:[id],onDelete:Cascade)
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  @@id([boardId,userId])
+}
+
+model SearchEntry {
+ userId String
+ query String
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@id([userId,query])
+}
+model Notification {
+ id String @id @default(cuid())
+ userId String
+ message String
+ read Boolean @default(false)
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([userId,createdAt])
+}
+model Draft {
+ id String @id @default(cuid())
+ userId String
+ title String
+ category String
+ tags String[]
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
 }
