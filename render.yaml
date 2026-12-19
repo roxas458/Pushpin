@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: pushpin
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npx prisma db push && npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
