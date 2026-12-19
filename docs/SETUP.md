@@ -1,0 +1,3 @@
+# Pushpin 0.2.0
+Install Node.js 22 and PostgreSQL. Copy .env.example to .env and configure DATABASE_URL. Run npm install, npx prisma generate, npm run db:push, npm run dev. Open localhost:3000.
+For Render configure DATABASE_URL to a PostgreSQL instance and use render.yaml. The free web service does not include a database. Images are stored in PostgreSQL for this prototype (2 MB limit); migrate to object storage before production. No automated deployment is configured. Authentication uses bcrypt and hashed session tokens. Rate limiting, email verification, moderation, pagination and automated integration tests remain required before public launch. The original static prototype is retained at the repository root.
