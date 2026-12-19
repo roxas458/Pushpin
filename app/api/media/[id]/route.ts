@@ -1,0 +1,2 @@
+import {db} from '../../../../lib/db';
+export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;const p=await db.pin.findFirst({where:{id,hidden:false},select:{image:true}});const m=p?.image.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);if(!m)return new Response(null,{status:404});return new Response(new Uint8Array(Buffer.from(m[2],'base64')),{headers:{'Content-Type':m[1],'Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'}})}
