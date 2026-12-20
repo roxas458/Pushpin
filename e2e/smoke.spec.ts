@@ -1,0 +1,32 @@
+import {test,expect} from '@playwright/test';
+const origin='http://localhost:3000';
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=','base64');
+test('register, publish, search, collection, logout',async({page},info)=>{
+ const email='beta-'+info.project.name+'-'+Date.now()+'@example.invalid';
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Find your next idea.'})).toBeVisible();
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Create account',exact:true}).click();
+ await page.getByPlaceholder('Display name').fill('Beta tester');
+ await page.getByPlaceholder('Email').fill(email);
+ await page.getByPlaceholder('Password').fill('test-password-123');
+ await page.getByRole('button',{name:'Continue'}).click();
+ await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
+ const title='Beta pin '+info.project.name+' '+Date.now();
+ const response=await page.request.post('/api/pins',{headers:{Origin:origin},multipart:{title,category:'Art',tags:'beta',image:{name:'example.png',mimeType:'image/png',buffer:png}}});
+ expect(response.ok()).toBeTruthy();
+ await page.reload();
+ await page.getByRole('combobox',{name:'Search'}).fill(title);
+ await expect(page.getByText(title,{exact:true})).toBeVisible();
+ const board=await page.request.post('/api/boards',{headers:{Origin:origin},data:{name:'Private beta board',private:true}});
+ expect(board.ok()).toBeTruthy();
+ await page.getByRole('button',{name:'Sign out'}).click();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ const denied=await page.request.post('/api/boards',{headers:{Origin:origin},data:{name:'Denied'}});
+ expect(denied.status()).toBe(401);
+ await page.screenshot({path:info.outputPath('home.png'),fullPage:true});
+});
+test('reject cross-origin writes and return health',async({request})=>{
+ expect((await request.get('/api/health')).ok()).toBeTruthy();
+ expect((await request.post('/api/auth',{headers:{Origin:'https://example.invalid'},data:{action:'logout'}})).status()).toBe(403);
+});

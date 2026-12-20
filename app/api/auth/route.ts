@@ -1,2 +1,22 @@
-import {db} from '../../../lib/db';import {login,logout} from '../../../lib/session';import {hash,compare} from 'bcryptjs';
-export async function POST(req:Request){try{if(req.headers.get('origin')!==new URL(req.url).origin)return Response.json({error:'Invalid origin'},{status:403});const b=await req.json();if(b.action==='logout'){await logout();return Response.json({ok:true})}if(typeof b.email!=='string'||typeof b.password!=='string'||b.password.length<8||b.password.length>72||!/^\S+@\S+\.\S+$/.test(b.email))return Response.json({error:'Invalid credentials'},{status:400});const email=b.email.trim().toLowerCase();let u=await db.user.findUnique({where:{email}});if(b.action==='register'){if(u||typeof b.name!=='string'||!b.name.trim()||b.name.length>80)return Response.json({error:'Cannot register'},{status:400});u=await db.user.create({data:{email,name:b.name.trim(),password:await hash(b.password,12)}})}else if(!u||!await compare(b.password,u.password))return Response.json({error:'Invalid credentials'},{status:401});await login(u.id);return Response.json({ok:true})}catch{return Response.json({error:'Request failed'},{status:400})}}
+import {db} from '../../../lib/db';
+import {login,logout} from '../../../lib/session';
+import {sameOrigin,authLimit} from '../../../lib/request';
+import {hash,compare} from 'bcryptjs';
+export async function POST(req:Request){
+  if(!sameOrigin(req))return Response.json({error:'Invalid origin'},{status:403});
+  try {
+    const b=await req.json();
+    if(b.action==='logout'){await logout();return Response.json({ok:true})}
+    if(!['register','login'].includes(b.action)||typeof b.email!=='string'||typeof b.password!=='string')return Response.json({error:'Invalid credentials'},{status:400});
+    const email=b.email.trim().toLowerCase();
+    if(email.length>254||!/^\S+@\S+\.\S+$/.test(email)||b.password.length<8||Buffer.byteLength(b.password,'utf8')>72)return Response.json({error:'Invalid credentials'},{status:400});
+    if(!await authLimit(email))return Response.json({error:'Try again later'},{status:429});
+    let u=await db.user.findUnique({where:{email},select:{id:true,password:true}});
+    if(b.action==='register'){
+      if(u||typeof b.name!=='string'||!b.name.trim()||b.name.length>80)return Response.json({error:'Cannot register'},{status:400});
+      u=await db.user.create({data:{email,name:b.name.trim(),password:await hash(b.password,12)},select:{id:true,password:true}});
+    }else if(!u||!await compare(b.password,u.password))return Response.json({error:'Invalid credentials'},{status:401});
+    await login(u.id);
+    return Response.json({ok:true});
+  }catch{return Response.json({error:'Request failed'},{status:400})}
+}

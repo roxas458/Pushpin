@@ -1,0 +1,50 @@
+name: Beta validation
+on:
+  push:
+    branches: [beta-0.7.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pushpin
+          POSTGRES_PASSWORD: pushpin_test
+          POSTGRES_DB: pushpin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pushpin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pushpin:pushpin_test@localhost:5432/pushpin
+      APP_ORIGIN: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma validate
+      - run: npm run db:push
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-browser-results
+          path: test-results/
+          if-no-files-found: ignore
+      - run: npm audit --omit=dev --audit-level=high

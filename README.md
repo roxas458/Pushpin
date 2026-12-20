@@ -1,7 +1,17 @@
 # Pushpin
-A modern visual discovery and sharing platform.
+A visual discovery and sharing platform for exploring ideas, curating collections and sharing creative work.
 
-## 0.1.0 — UI prototype
-Run `python -m http.server 8000` and open http://localhost:8000. Explore, search, filter, create URL-based pins, save pins and switch themes. Data is stored locally in the browser. Demo imagery uses external Unsplash URLs and requires internet access.
+## Development
+Node.js 22 and PostgreSQL are required. Copy .env.example to .env and configure DATABASE_URL and APP_ORIGIN.
 
-This is a static frontend prototype, not a production social network. Authentication, server API, PostgreSQL, uploads and shared collections are not implemented yet.
+    npm ci
+    npm run db:push
+    npm run dev
+
+Open http://localhost:3000.
+
+## Beta validation
+Run npm test, npm run typecheck, npm run build, then npm run test:e2e with an isolated PostgreSQL database and Chromium installed. The beta-validation GitHub Actions workflow runs these checks without deploying.
+
+## Deployment
+The 0.7 beta is not approved for public deployment. See docs/BETA.md for remaining release gates. Render requires a separate PostgreSQL database and a configured HTTPS APP_ORIGIN. Disable automatic deployments until the beta has passed validation. Do not use db push on an existing production database without a backup and reviewed migration.

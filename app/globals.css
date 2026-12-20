@@ -3,3 +3,23 @@
 .logo{display:flex;align-items:center;gap:10px}.nav-link,.creator-link{color:inherit;text-decoration:none}.nav-link{padding:12px;border-radius:12px}.nav-link:hover{background:var(--line)}.creator-link{font-size:13px;opacity:.8}.author-cover{height:clamp(140px,25vw,320px);background:var(--line);border-radius:24px;overflow:hidden}.author-cover img{width:100%;height:100%;object-fit:cover}.author-heading{padding:24px 12px}.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--panel)}.author-heading form{display:flex;gap:12px;flex-wrap:wrap}.boards a{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
 .intro{background:linear-gradient(125deg,#6749c81a,transparent 70%);border-radius:24px;padding:32px;margin:16px 0 28px}.feed article{border-radius:20px;padding:6px;transition:background .2s,transform .2s}.feed article:hover{background:var(--panel)}.notice{padding:18px;border:1px solid var(--line);border-radius:16px;margin:12px 0}.feed a{color:inherit}.nav-link{font-weight:550}@media(max-width:700px){.intro{padding:20px}.shell aside{overflow-x:auto;flex-wrap:nowrap}.shell aside>*{flex-shrink:0}header button{min-height:44px}}
 :root{--accent:#6246c7;--radius-card:20px;--radius-control:12px;--space:8px}.gallery{min-width:0}.gallery-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px}.lightbox{position:fixed;inset:0;z-index:20;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;padding:16px}.lightbox img{max-width:95vw;max-height:75vh;object-fit:contain}.lightbox button{background:#292929;color:white}.reply{margin-left:24px;border-left:2px solid var(--line);padding-left:12px}.mobile-nav{display:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:700px){.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:8;background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;align-items:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.mobile-nav a,.mobile-nav button{font-size:12px;color:inherit;text-decoration:none;padding:10px 6px;border:0}main{padding-bottom:85px}.overlay{z-index:10}}
+/* 0.7: quiet editorial layout, clear navigation, accessible controls. */
+:root{--accent:#5d43c0;--panel:#fff;--line:#e6e3ee;--bg:#f8f7fb;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.dark{--bg:#17161c;background:var(--bg)}
+.shell{grid-template-columns:224px minmax(0,1fr)}
+.shell aside{overflow-y:auto;gap:6px;padding:24px 18px}
+.shell aside button,.nav-link{text-align:left;border-color:transparent;padding:12px 16px}
+.shell aside .active{background:#6246c71a;color:var(--accent);font-weight:700}
+main{max-width:1800px;margin-inline:auto;width:100%}
+header{background:var(--bg);padding-block:14px}
+header input{border-radius:24px;padding-inline:20px;min-height:44px}
+.intro{background:none;padding:14px 0;margin:20px 0}
+.intro h1{font-size:clamp(28px,3vw,42px);letter-spacing:-.045em}
+.boards{margin-top:16px;gap:8px}.boards button{border-radius:999px;padding:9px 16px}
+.feed{column-gap:20px}.feed article{padding:0 0 12px;overflow:hidden}
+.picture img{border-radius:18px}
+.feed strong{font-size:15px;margin-top:8px;overflow-wrap:anywhere}
+.creator-link,.pin-link{display:block;font-size:13px;margin-top:4px}
+.dialog{width:min(520px,100%);box-shadow:0 20px 60px #0003}
+.gallery .picture img{max-height:75vh;object-fit:contain}
+@media(max-width:700px){.shell{display:block}.shell aside{padding:10px 12px;overflow-x:auto;overflow-y:hidden}.shell aside .logo{margin-right:12px}.shell aside button,.nav-link{padding:9px 12px}main{padding:12px 12px 88px}.intro{margin:8px 0;padding:8px 0}.feed{columns:2;column-gap:12px}.feed article{margin-bottom:12px}.picture img{border-radius:14px}.mobile-nav{min-height:60px}.dialog{padding:16px}header{gap:6px}header input{width:100%;flex-basis:100%}.pin-detail{padding:12px;gap:16px}}

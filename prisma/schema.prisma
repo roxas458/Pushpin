@@ -147,3 +147,11 @@ model Block {
  @@id([blockerId,blockedId])
  @@index([blockedId])
 }
+
+model RateWindow {
+ key String
+ window Int
+ hits Int @default(1)
+ @@id([key,window])
+ @@index([window])
+}
