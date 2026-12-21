@@ -1,7 +1,7 @@
 name: Beta validation
 on:
   push:
-    branches: [beta-0.7.0]
+    branches: [beta-0.7.0, beta-0.8.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npx prisma validate
       - run: npm run db:push
+      - run: npm run db:index
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
@@ -48,3 +49,4 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
       - run: npm audit --omit=dev --audit-level=high
+        if: always()

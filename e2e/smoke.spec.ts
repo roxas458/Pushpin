@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import sharp from 'sharp';
 const origin='http://localhost:3000';
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=','base64');
+const makePng=()=>sharp({create:{width:80,height:110,channels:3,background:'#816cca'}}).png().toBuffer();
 test('register, publish, search, collection, logout',async({page},info)=>{
  const email='beta-'+info.project.name+'-'+Date.now()+'@example.invalid';
  await page.goto('/');
@@ -13,8 +14,8 @@ test('register, publish, search, collection, logout',async({page},info)=>{
  await page.getByRole('button',{name:'Continue'}).click();
  await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
  const title='Beta pin '+info.project.name+' '+Date.now();
- const response=await page.request.post('/api/pins',{headers:{Origin:origin},multipart:{title,category:'Art',tags:'beta',image:{name:'example.png',mimeType:'image/png',buffer:png}}});
- expect(response.ok()).toBeTruthy();
+ const response=await page.request.post('/api/pins',{headers:{Origin:origin},multipart:{title,category:'Art',tags:'beta',image:{name:'example.png',mimeType:'image/png',buffer:await makePng()}}});
+ expect(response.ok(),await response.text()).toBeTruthy();
  await page.reload();
  await page.getByRole('combobox',{name:'Search'}).fill(title);
  await expect(page.getByText(title,{exact:true})).toBeVisible();
@@ -29,4 +30,29 @@ test('register, publish, search, collection, logout',async({page},info)=>{
 test('reject cross-origin writes and return health',async({request})=>{
  expect((await request.get('/api/health')).ok()).toBeTruthy();
  expect((await request.post('/api/auth',{headers:{Origin:'https://example.invalid'},data:{action:'logout'}})).status()).toBe(403);
+});
+
+test('private defaults, image variants and account deletion',async({page},info)=>{
+ const email='privacy-'+info.project.name+'-'+Date.now()+'@example.invalid';
+ const password='test-password-123';
+ const auth=await page.request.post('/api/auth',{headers:{Origin:origin},data:{action:'register',name:'Privacy tester',email,password}});
+ expect(auth.ok(),await auth.text()).toBeTruthy();
+ await page.goto('/settings');
+ await expect(page.getByText('Allow comments on my pins')).toBeVisible();
+ await expect(page.locator('input[name=comments]')).not.toBeChecked();
+ await expect(page.locator('input[name=personalize]')).not.toBeChecked();
+ const png=await makePng();
+ const form=new FormData();form.append('title','Private test '+info.project.name);form.append('category','Art');form.append('tags','privacy');
+ form.append('image',new Blob([new Uint8Array(png)],{type:'image/png'}),'first.png');form.append('image',new Blob([new Uint8Array(png)],{type:'image/png'}),'second.png');
+ const response=await page.request.post('/api/pins',{headers:{Origin:origin},multipart:form});
+ expect(response.ok(),await response.text()).toBeTruthy();
+ const {id}=await response.json();
+ const thumb=await page.request.get('/api/media/'+id+'?size=thumb');
+ expect(thumb.ok()).toBeTruthy();expect(thumb.headers()['content-type']).toBe('image/webp');
+ expect((await page.request.get('/api/media/'+id+'?index=1')).ok()).toBeTruthy();
+ expect((await page.request.get('/api/media/'+id+'?index=8')).status()).toBe(404);
+ const deleted=await page.request.post('/api/privacy',{headers:{Origin:origin},data:{action:'delete-account',password,confirm:'DELETE'}});
+ expect(deleted.ok(),await deleted.text()).toBeTruthy();
+ expect((await page.request.get('/api/media/'+id)).status()).toBe(404);
+ expect((await page.request.get('/api/notifications')).status()).toBe(401);
 });

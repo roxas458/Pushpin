@@ -1,20 +1,22 @@
 generator client {
- provider = "prisma-client-js"
+ provider = "prisma-client"
+ output = "../generated/prisma"
 }
 datasource db {
  provider = "postgresql"
- url = env("DATABASE_URL")
 }
 model User {
  id String @id @default(cuid())
  email String @unique
  name String
+ handle String? @unique
  password String
  bio String @default("")
  avatar String @default("")
  cover String @default("")
  admin Boolean @default(false)
- allowComments Boolean @default(true)
+ allowComments Boolean @default(false)
+ personalize Boolean @default(false)
  notifySocial Boolean @default(true)
  blocks Block[] @relation("Blocker")
  blockedBy Block[] @relation("Blocked")
@@ -36,15 +38,20 @@ model Session {
  userId String
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  expires DateTime
+ @@index([userId,expires])
 }
 model Pin {
  id String @id @default(cuid())
  title String
  image String
+ thumbnail String?
+ width Int?
+ height Int?
+ visualHash String?
  gallery String[] @default([])
  createdAt DateTime @default(now())
  userId String
- user User @relation(fields:[userId],references:[id])
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  boards Board[]
  category String @default("Other")
  tags String[] @default([])
@@ -53,15 +60,19 @@ model Pin {
  reactions Reaction[]
  reports Report[]
  @@index([hidden,createdAt,id])
+ @@index([userId,createdAt])
+ @@index([category,hidden,createdAt])
+ @@index([tags],type:Gin)
 }
 model Board {
  id String @id @default(cuid())
  name String
  private Boolean @default(true)
  userId String
- user User @relation(fields:[userId],references:[id])
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  pins Pin[]
  members BoardMember[]
+ @@index([userId,private])
 }
 
 model Comment {
@@ -98,10 +109,13 @@ model Report {
  userId String
  pinId String
  reason String
+ status String @default("open")
+ reviewedAt DateTime?
  createdAt DateTime @default(now())
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  pin Pin @relation(fields:[pinId],references:[id],onDelete:Cascade)
  @@id([userId,pinId])
+ @@index([status,createdAt])
 }
 
 model BoardMember {
@@ -123,6 +137,7 @@ model Notification {
  id String @id @default(cuid())
  userId String
  message String
+ senderId String?
  read Boolean @default(false)
  createdAt DateTime @default(now())
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
