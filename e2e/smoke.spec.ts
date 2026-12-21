@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,request as apiRequest} from '@playwright/test';
 import sharp from 'sharp';
 const origin='http://localhost:3000';
 const makePng=()=>sharp({create:{width:80,height:110,channels:3,background:'#816cca'}}).png().toBuffer();
@@ -20,7 +20,10 @@ test('register, publish, search, collection, logout',async({page},info)=>{
  await page.getByRole('combobox',{name:'Search'}).fill(title);
  await expect(page.getByText(title,{exact:true})).toBeVisible();
  const board=await page.request.post('/api/boards',{headers:{Origin:origin},data:{name:'Private beta board',private:true}});
- expect(board.ok()).toBeTruthy();
+ expect(board.ok(),await board.text()).toBeTruthy();
+ const {id:boardId}=await board.json();
+ const stranger=await apiRequest.newContext({baseURL:origin});
+ try{expect((await stranger.get('/board/'+boardId)).status()).toBe(404);const found=await stranger.get('/search?q=Private%20beta%20board');expect(await found.text()).not.toContain('/board/'+boardId)}finally{await stranger.dispose()}
  await page.getByRole('button',{name:'Sign out'}).click();
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  const denied=await page.request.post('/api/boards',{headers:{Origin:origin},data:{name:'Denied'}});
@@ -55,4 +58,10 @@ test('private defaults, image variants and account deletion',async({page},info)=
  expect(deleted.ok(),await deleted.text()).toBeTruthy();
  expect((await page.request.get('/api/media/'+id)).status()).toBe(404);
  expect((await page.request.get('/api/notifications')).status()).toBe(401);
+});
+
+test('bounded concurrent read smoke',async({request})=>{
+ const start=Date.now();const responses=await Promise.all(Array.from({length:12},(_,i)=>request.get(i%3===0?'/api/health':'/api/feed?mode=latest')));
+ for(const r of responses)expect(r.ok(),await r.text()).toBeTruthy();
+ console.log('12 concurrent reads in '+(Date.now()-start)+'ms');
 });
